@@ -1,4 +1,10 @@
 import { useState } from "react";
+import {
+  getMonthInfo,
+  createMonthDays,
+  createBlankDays,
+  createDateKey,
+} from "../utils";
 
 const weekDays = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -16,19 +22,17 @@ export default function MonthCalendar({
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
 
-  const firstDayOfWeek = new Date(year, month, 1).getDay();
-  const lastDate = new Date(year, month + 1, 0).getDate()
+  const { firstDayOfWeek, lastDate } = getMonthInfo(year, month)
 
-
-  const blankDays = Array.from({ length: firstDayOfWeek });
-  const monthDays = Array.from({ length: lastDate }, (_, index) => index + 1);
+  const blankDays = createBlankDays(firstDayOfWeek)
+  const monthDays = createMonthDays(lastDate)
 
   const today = new Date()
   const isCurrentYear = today.getFullYear() === year
   const isCurrentMonth = today.getMonth() === month
 
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const selectedDateKey = selectedDay === null ? null : `${year}-${month + 1}-${selectedDay}`
+  const selectedDateKey = selectedDay === null ? null : createDateKey(year, month, selectedDay)
 
   const [eventTitle, setEventTitle] = useState("")
   const [eventsByDate, setEventsByDate] = useState<Record<string, string[]>>({})
@@ -97,7 +101,7 @@ export default function MonthCalendar({
         {monthDays.map((day) => {
           const isToday = isCurrentYear && isCurrentMonth && today.getDate() === day
           const isSelected = selectedDay === day
-          const dateKey = `${year}-${month + 1}-${day}`
+          const dateKey = createDateKey(year, month, day)
           const dayEvents = eventsByDate[dateKey] ?? []
 
           return (
