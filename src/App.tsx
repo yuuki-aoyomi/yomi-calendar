@@ -1,4 +1,4 @@
-import { MonthCalendar } from "./src/features/calendar/compornents"
+import { MonthCalendar } from "./features/calendar/components"
 
 function App() {
   return (
