@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { CalendarEvent } from "../types";
 import { EventForm } from "./EventForm";
 import { EventList } from "./EventList";
-import { db } from "../../../lib/db";
+import { useCalendarEvents } from "../hooks/useCalendarEvents";
 import {
   getMonthInfo,
   createMonthDays,
@@ -41,29 +41,11 @@ export default function MonthCalendar({
   const [eventTitle, setEventTitle] = useState("")
   const [eventStartTime, setEventStartTime] = useState("")
   const [eventEndTime, setEventEndTime] = useState("")
-  const [eventsByDate, setEventsByDate] = useState<Record<string, CalendarEvent[]>>({})
-
-  useEffect(() => {
-    const loadEvents = async () => {
-      const events = await db.events.toArray()
-      const nextEventsByDate: Record<string, CalendarEvent[]> = {}
-
-      for (const event of events) {
-        nextEventsByDate[event.dateKey] = [
-          ...(nextEventsByDate[event.dateKey] ?? []),
-          event,
-        ]
-      }
-
-      setEventsByDate(nextEventsByDate)
-    }
-
-    loadEvents()
-  }, [])
+  const { eventsByDate, addEvent, deleteEvent } = useCalendarEvents()
 
   const selectedEvents = selectedDateKey === null ? [] : eventsByDate[selectedDateKey] ?? []
 
-  const addEvent = async () => {
+  const handleAddEvent = async () => {
     if (selectedDateKey === null) {
       return
     }
@@ -81,32 +63,22 @@ export default function MonthCalendar({
       createdAt: new Date().toISOString(),
     }
 
-    await db.events.add(newEvent)
-
     setEventStartTime("")
     setEventEndTime("")
 
-    setEventsByDate({
-      ...eventsByDate,
-      [selectedDateKey]: [...selectedEvents, newEvent],
-    })
+    await addEvent(newEvent)
 
     setEventTitle("")
   }
 
-  const deleteEvent = async (targetIndex: number) => {
+  const handleDeleteEvent = async (targetIndex: number) => {
     if (selectedDateKey === null) {
       return
     }
 
     const targetEvent = selectedEvents[targetIndex]
 
-    await db.events.delete(targetEvent.id)
-
-    setEventsByDate({
-      ...eventsByDate,
-      [selectedDateKey]: selectedEvents.filter((_, index) => index !== targetIndex),
-    })
+    await deleteEvent(targetEvent)
   }
 
   return (
@@ -189,12 +161,12 @@ export default function MonthCalendar({
           onTitleChange={setEventTitle}
           onStartTimeChange={setEventStartTime}
           onEndTimeChange={setEventEndTime}
-          onAddEvent={addEvent}
+          onAddEvent={handleAddEvent}
         />
       )}
       <EventList
         events={selectedEvents}
-        onDeleteEvent={deleteEvent}
+        onDeleteEvent={handleDeleteEvent}
       />
     </section>
   );
