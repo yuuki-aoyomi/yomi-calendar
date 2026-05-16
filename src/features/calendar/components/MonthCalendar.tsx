@@ -1,4 +1,7 @@
 import { useState } from "react";
+import type { CalendarEvent } from "../types";
+import { EventForm } from "./EventForm";
+import { EventList } from "./EventList";
 import {
   getMonthInfo,
   createMonthDays,
@@ -35,7 +38,9 @@ export default function MonthCalendar({
   const selectedDateKey = selectedDay === null ? null : createDateKey(year, month, selectedDay)
 
   const [eventTitle, setEventTitle] = useState("")
-  const [eventsByDate, setEventsByDate] = useState<Record<string, string[]>>({})
+  const [eventStartTime, setEventStartTime] = useState("")
+  const [eventEndTime, setEventEndTime] = useState("")
+  const [eventsByDate, setEventsByDate] = useState<Record<string, CalendarEvent[]>>({})
   const selectedEvents = selectedDateKey === null ? [] : eventsByDate[selectedDateKey] ?? []
 
   const addEvent = () => {
@@ -47,9 +52,21 @@ export default function MonthCalendar({
       return
     }
 
+    const newEvent: CalendarEvent = {
+      id: crypto.randomUUID(),
+      title: eventTitle,
+      dateKey: selectedDateKey,
+      startTime: eventStartTime,
+      endTime: eventEndTime,
+      createdAt: new Date().toISOString(),
+    }
+
+    setEventStartTime("")
+    setEventEndTime("")
+
     setEventsByDate({
       ...eventsByDate,
-      [selectedDateKey]: [...selectedEvents, eventTitle],
+      [selectedDateKey]: [...selectedEvents, newEvent],
     })
 
     setEventTitle("")
@@ -115,12 +132,12 @@ export default function MonthCalendar({
               <span className="text-sm font-medium">{day}</span>
               {dayEvents.length > 0 && (
                 <div className="mt-2 space-y-1">
-                  {dayEvents.slice(0, 2).map((event, index) => (
+                  {dayEvents.slice(0, 2).map((event) => (
                     <div
-                      key={`${event}-${index}`}
+                      key={event.id}
                       className="truncate rounded bg-slate-100 px-2 py-1 text-left text-xs text-slate-700"
                     >
-                      {event}
+                      {event.title}
                     </div>
                   ))}
                 </div>
@@ -139,39 +156,20 @@ export default function MonthCalendar({
         )}
       </div>
       {selectedDay !== null && (
-        <div className="mt-3 flex gap-2">
-          <input
-            value={eventTitle}
-            onChange={(event) => setEventTitle(event.target.value)}
-            placeholder="予定タイトル"
-            className="flex-1 rounded border border-slate-300 px-3 py-2 text-sm"
-          />
-          <button
-            type="button"
-            onClick={addEvent}
-            className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-          >
-            追加
-          </button>
-        </div>
+        <EventForm
+          eventTitle={eventTitle}
+          eventStartTime={eventStartTime}
+          eventEndTime={eventEndTime}
+          onTitleChange={setEventTitle}
+          onStartTimeChange={setEventStartTime}
+          onEndTimeChange={setEventEndTime}
+          onAddEvent={addEvent}
+        />
       )}
-      <ul className="mt-3 space-y-1">
-        {selectedEvents.map((event, index) => (
-          <li
-            key={`${event}-${index}`}
-            className="flex items-center justify-between rounded bg-slate-50 px-3 py-2 text-sm"
-          >
-            <span>{event}</span>
-            <button
-              type="button"
-              onClick={() => deleteEvent(index)}
-              className="text-xs text-red-600"
-            >
-              削除
-            </button>
-          </li>
-        ))}
-      </ul>
+      <EventList
+        events={selectedEvents}
+        onDeleteEvent={deleteEvent}
+      />
     </section>
   );
 }
