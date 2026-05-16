@@ -1,73 +1,77 @@
-# React + TypeScript + Vite
+# yomi-calendar
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+学習目的で作っている、ローカルファーストなカレンダーアプリです。
 
-Currently, two official plugins are available:
+まずは React + TypeScript + Vite + Tailwind CSS で、ブラウザ上で動く月表示カレンダーを小さく作っています。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
 
-## React Compiler
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- IndexedDB: later
+- Cloudflare Workers: later
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Current Features
 
-## Expanding the ESLint configuration
+- 月表示カレンダー
+- 先月 / 来月の切り替え
+- 日付選択
+- 今日の日付の強調表示
+- 日付ごとの予定追加
+- 開始時刻 / 終了時刻つき予定
+- 予定削除
+- 予定フォームと予定一覧のコンポーネント分離
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting Started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+通常は以下のURLで確認できます。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+http://localhost:5173/
 ```
+
+## Build
+
+```powershell
+npm run build
+```
+
+## Project Structure
+
+```text
+src/
+  features/
+    calendar/
+      components/
+        EventForm.tsx
+        EventList.tsx
+        MonthCalendar.tsx
+        index.ts
+      types.ts
+      utils.ts
+```
+
+## Next Steps
+
+- カレンダーグリッドのコンポーネント分離
+- 予定編集
+- memo の追加
+- IndexedDB への保存
+- Cloudflare Workers API の検討
+
+## Learning Notes
+
+このリポジトリでは、完成品を一気に作るよりも、以下を重視します。
+
+- 小さい単位で実装する
+- React の state と props を理解する
+- TypeScript の型でデータ構造を明確にする
+- UI とロジックの責務を分ける
+- build が通る状態を保つ
